@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SHUN Portfolio</title>
+  <link rel="stylesheet" href="works.css?v=12">
+  <link rel="stylesheet" href="spray.css?v=5">
+  <script src="works.js?v=2" defer></script>
+</head>
+<body>
+  <svg class="spray-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="ink-edge" x="-18%" y="-22%" width="136%" height="144%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency=".105 .17" numOctaves="3" seed="13" result="edgeNoise"/>
+        <feDisplacementMap in="SourceGraphic" in2="edgeNoise" scale="2.5" xChannelSelector="R" yChannelSelector="G" result="inkLine"/>
+        <feTurbulence type="fractalNoise" baseFrequency=".54 .73" numOctaves="2" seed="23" result="paperGrain"/>
+        <feColorMatrix in="paperGrain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.4 0 0 0 -.47" result="grainAlpha"/>
+        <feComposite in="inkLine" in2="grainAlpha" operator="in"/>
+      </filter>
+    </defs>
+  </svg>
+  <header class="masthead">
+    <a href="index.html">← 街に戻る</a>
+    <span class="scroll-hint">下にスクロールして上の階へ ↓</span>
+  </header>
+
+  <main class="works">
+    <div class="view">
+      <section class="building" aria-labelledby="works-title">
+        <div class="signboard">
+          <h1 id="works-title" lang="en">WORKS</h1>
+        </div>
+        <div class="showroom">
+          <div class="window">
+            <div class="glass"><span class="notice" lang="en">COMING<br>SOON</span></div>
+          </div>
+          <div class="window">
+            <div class="glass"><span class="notice" lang="en">COMING<br>SOON</span></div>
+          </div>
+          <div class="window">
+            <div class="glass"><span class="notice" lang="en">COMING<br>SOON</span></div>
+          </div>
+        </div>
+
+        <div class="showroom">
+          <div class="window">
+            <div class="glass"><span class="notice" lang="en">COMING<br>SOON</span></div>
+          </div>
+          <div class="window">
+            <div class="glass"><span class="notice" lang="en">COMING<br>SOON</span></div>
+          </div>
+          <div class="window">
+            <div class="glass"><span class="notice" lang="en">COMING<br>SOON</span></div>
+          </div>
+        </div>
+
+        <div class="showroom">
+          <div class="window">
+            <div class="glass"><span class="notice" lang="en">COMING<br>SOON</span></div>
+          </div>
+          <div class="window">
+            <div class="glass"><span class="notice" lang="en">COMING<br>SOON</span></div>
+          </div>
+          <div class="window">
+            <div class="glass"><span class="notice" lang="en">COMING<br>SOON</span></div>
+          </div>
+        </div>
+
+        <div class="ground-floor">
+          <div class="entrance" role="img" aria-label="展示館の両開きの入口">
+            <span class="door" aria-hidden="true"><span class="door-divider"></span></span>
+            <span class="door" aria-hidden="true"><span class="door-divider"></span></span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

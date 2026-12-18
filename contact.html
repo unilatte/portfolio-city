@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SHUN Portfolio</title>
+  <link rel="stylesheet" href="contact.css?v=4">
+  <link rel="stylesheet" href="spray.css?v=5">
+  <script src="contact.js" defer></script>
+</head>
+<body>
+  <svg class="spray-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="ink-edge" x="-18%" y="-22%" width="136%" height="144%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency=".105 .17" numOctaves="3" seed="13" result="edgeNoise"/>
+        <feDisplacementMap in="SourceGraphic" in2="edgeNoise" scale="2.5" xChannelSelector="R" yChannelSelector="G" result="inkLine"/>
+        <feTurbulence type="fractalNoise" baseFrequency=".54 .73" numOctaves="2" seed="23" result="paperGrain"/>
+        <feColorMatrix in="paperGrain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.4 0 0 0 -.47" result="grainAlpha"/>
+        <feComposite in="inkLine" in2="grainAlpha" operator="in"/>
+      </filter>
+    </defs>
+  </svg>
+  <header class="masthead"><a href="index.html">← 街に戻る</a></header>
+  <main class="post-office">
+    <div class="signboard">
+      <h1 lang="en">CONTACT</h1>
+    </div>
+
+    <div class="counter">
+      <div class="counter-sign">郵便窓口</div>
+      <div class="window">
+        <button class="envelope" id="envelope" type="button" aria-expanded="false" aria-controls="contact-letter">
+          <span class="envelope-paper" aria-hidden="true"></span>
+          <span class="envelope-front" aria-hidden="true"></span>
+          <span class="envelope-flap" aria-hidden="true"></span>
+          <span class="envelope-label">ご連絡はこちらから</span>
+        </button>
+      </div>
+      <div class="sill" aria-hidden="true"></div>
+    </div>
+
+    <section class="letter" id="contact-letter" aria-labelledby="letter-title" hidden>
+      <h2 id="letter-title">お問い合わせ</h2>
+      <p>作品についてのご感想やご連絡は、こちらからどうぞ。</p>
+      <p id="contact-pending">メールアドレスは準備中です。</p>
+      <div id="contact-details" hidden>
+        <a class="address" id="contact-address"></a>
+        <div class="actions">
+          <a id="open-mail">メールを開く</a>
+          <button id="copy-address" type="button">アドレスをコピー</button>
+        </div>
+        <p class="feedback" id="contact-feedback" role="status"></p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

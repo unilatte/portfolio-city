@@ -1,0 +1,328 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #f5f5f3; color: #181818; font-family: system-ui, sans-serif; }
+button { font: inherit; cursor: pointer; }
+#viewport { position: fixed; inset: 0; overflow: hidden; touch-action: none; cursor: grab; user-select: none; }
+#viewport.dragging, #viewport.dragging * { cursor: grabbing; }
+#city { position: absolute; top: 0; left: 0; width: 6000px; height: 4500px; transform-origin: 0 0; }
+.map { display: block; width: 100%; height: 100%; pointer-events: none; }
+/* Keep the hover area fixed and the projecting sign in front of the shutter. */
+.garage-shutter {
+  position: absolute;
+  z-index: 2;
+  left: 4676px;
+  top: 3086px;
+  width: 216px;
+  height: 413px;
+  cursor: n-resize;
+  clip-path: polygon(0 59px, 46px 82px, 64px 77px, 64px 24px, 216px 0, 216px 378px, 0 413px);
+  --lift: -267px;
+}
+.garage-shutter::before {
+  content:"";
+  position:absolute;
+  z-index:5;
+  pointer-events:none;
+  inset:34px 3px auto 1px;
+  height:100px;
+  transform-origin:top left;
+  transform:skewY(-9.2deg);
+  background:white;
+  border:4px solid black;
+  border-bottom-width:9px;
+}
+.garage-shutter::after {
+  content: "";
+  position: absolute;
+  inset: 140px 3px 1px 1px;
+  border: 4px solid black;
+  transform-origin: top left;
+  background:
+    linear-gradient(white,white) center bottom / 52px 7px no-repeat,
+    linear-gradient(black,black) center bottom / 60px 11px no-repeat,
+    repeating-linear-gradient(white 0 15px,black 15px 19px);
+  transition: transform .45s ease-in-out;
+}
+.window-blind { position:absolute; cursor:n-resize; }
+.neighbor-window::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:url("assets/neighbor-photo.png") center calc(50% + var(--neighbor-height) * .395) / auto calc(var(--neighbor-height) * 1.75) no-repeat;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .08s;
+}
+#viewport:not(.painting,.dragging) .neighbor-window:is(.hovered,.tapped)::after {
+  opacity:1;
+  transition-delay:.32s;
+}
+.night-city .neighbor-window::after { filter:brightness(.88); }
+.window-blind::before {
+  content:"";
+  position:absolute;
+  inset:var(--edge) 0 auto;
+  height:110%;
+  transform-origin:top left;
+  transform:translateY(var(--raised,var(--travel))) skewY(var(--slant));
+  background:white;
+  pointer-events:none;
+  transition:transform .48s ease-in-out;
+}
+.night-city .garage-shutter, .night-city .window-blind::before { filter: invert(1) sepia(.35) hue-rotate(175deg) brightness(.72); }
+.garage-shutter::after { z-index:4; pointer-events:none; }
+#city [data-hideout] .secret-letter {
+  left:50%; top:53%; opacity:0; pointer-events:none;
+  transition:opacity .12s;
+}
+#viewport:not(.painting,.dragging) :is(.window-blind,.garage-shutter):is(.tapped,:has(:focus-visible),.hovered) {
+  --raised:var(--lift);
+}
+#viewport:not(.painting,.dragging) [data-hideout]:is(.tapped,:has(:focus-visible),.hovered) .secret-letter {
+  opacity:1; pointer-events:auto; transition-delay:.2s;
+}
+.garage-shutter::after { transform:translateY(var(--raised,0px)) skewY(-9.2deg); }
+@media (prefers-reduced-motion: reduce) {
+  .garage-shutter::after, .window-blind::before, #city [data-hideout] .secret-letter { transition: none; }
+}
+.sign { position: absolute; padding: 0; border: 0; background: none; }
+#city .sign {
+  --paint: #fa459e;
+  --flecks: #41dfee;
+  --paint-tilt: -9deg;
+  isolation: isolate;
+}
+#city .sign[href="about.html"] {
+  --paint: #32d6ec;
+  --flecks: #9657ff;
+  --paint-tilt: 8deg;
+}
+#city .sign[href="works.html"] {
+  --paint: #a4e343;
+  --flecks: #fa459e;
+  --paint-tilt: -8deg;
+}
+#city .sign[href="contact.html"] {
+  --paint: #ad77ff;
+  --flecks: #a4e343;
+  --paint-tilt: 11deg;
+}
+#city .sign::before {
+  opacity: 0;
+  content: "";
+  position: absolute;
+  inset: -29% -16%;
+  z-index: -1;
+  pointer-events: none;
+  transform: rotate(var(--paint-tilt));
+  background:
+    radial-gradient(ellipse 34% 25% at 50% 53%, var(--paint) 96%, transparent 100%),
+    radial-gradient(ellipse 19% 13% at 29% 62%, var(--paint) 95%, transparent 100%),
+    radial-gradient(ellipse 23% 12% at 65% 34%, var(--paint) 94%, transparent 100%),
+    radial-gradient(ellipse 8% 5% at 19% 46%, var(--paint) 91%, transparent 100%),
+    radial-gradient(ellipse 6% 4% at 79% 73%, var(--flecks) 90%, transparent 100%),
+    radial-gradient(ellipse 6% 4% at 22% 28%, var(--flecks) 92%, transparent 100%),
+    radial-gradient(ellipse 4% 3% at 84% 25%, var(--paint) 90%, transparent 100%),
+    radial-gradient(ellipse 4% 3% at 12% 68%, var(--flecks) 90%, transparent 100%),
+    radial-gradient(ellipse 3% 2% at 34% 84%, var(--paint) 85%, transparent 100%),
+    radial-gradient(ellipse 2% 2% at 91% 53%, var(--flecks) 85%, transparent 100%),
+    radial-gradient(ellipse 1.6% 1.3% at 72% 19%, var(--flecks) 79%, transparent 100%),
+    radial-gradient(ellipse 1.7% 1.2% at 10% 39%, var(--ink, #222) 75%, transparent 100%),
+    radial-gradient(ellipse 1.3% 1% at 88% 78%, var(--ink, #222) 75%, transparent 100%);
+}
+#city .sign:is(:hover, :focus-visible, :active)::before {
+  opacity: 1;
+  transform: rotate(var(--paint-tilt)) scale(1.08);
+}
+#city .sign img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+button:focus-visible, a:focus-visible, #viewport:focus-visible { outline: 2px solid #8458b3; outline-offset: 3px; }
+#viewport:focus-visible { outline-offset: -4px; }
+.bar { position: fixed; display: flex; align-items: stretch; background: #fff; border: 1px solid #242424; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 12px #0002; }
+.bar :is(button, a) { min-height: 42px; min-width: 42px; padding: 0 12px; border: 0; background: #fff; color: inherit; font-size: 13px; font-weight: 650; }
+.bar > * + * { border-left: 1px solid #ddd; }
+.bar :is(button, a):hover { background: #eee; }
+.bar :is(button, a):focus-visible { outline-offset: -4px; }
+.nav { top: max(12px, env(safe-area-inset-top)); right: 12px; }
+.controls { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); }
+.hint { position: fixed; bottom: max(12px, env(safe-area-inset-bottom)); left: 12px; margin: 0; padding: 8px 10px; background: #fff; border-radius: 6px; font-size: 11px; pointer-events: none; }
+.touch-hint { display: none; }
+@media (pointer: coarse) {
+  .mouse-hint { display: none; }
+  .touch-hint { display: inline; }
+}
+
+.nav a { display: grid; place-items: center; text-decoration: none; }
+
+.car-horn {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 8%;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* The color layer follows the original faces, leaving the outlines and depth intact. */
+#city .sign .sign-color {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+#city .sign:is(:hover, :focus-visible, :active) .sign-color { opacity: 1; }
+
+#city .sign::after {
+  content: "";
+  position: absolute;
+  inset: -115% -69%;
+  z-index: -2;
+  pointer-events: none;
+  opacity: 0;
+  transform: rotate(var(--paint-tilt)) scale(.38);
+  transform-origin: 50% 56%;
+  transition: opacity 170ms ease-out, transform 310ms cubic-bezier(.18,.72,.31,1.17);
+  background:
+    radial-gradient(ellipse 11% 5% at 30% 32%, var(--paint) 86%, transparent 100%),
+    radial-gradient(ellipse 7% 4% at 23% 25%, var(--flecks) 87%, transparent 100%),
+    radial-gradient(ellipse 10% 5% at 69% 35%, var(--flecks) 83%, transparent 100%),
+    radial-gradient(ellipse 5% 3.6% at 75% 28%, var(--paint) 85%, transparent 100%),
+    radial-gradient(ellipse 4% 2.2% at 18% 46%, var(--paint) 85%, transparent 100%),
+    radial-gradient(ellipse 4% 3% at 83% 62%, var(--paint) 85%, transparent 100%),
+    radial-gradient(ellipse 5% 4% at 63% 77%, var(--flecks) 83%, transparent 100%),
+    radial-gradient(ellipse 4% 3% at 38% 73%, var(--paint) 83%, transparent 100%),
+    radial-gradient(ellipse 2.4% 1.7% at 28% 65%, var(--flecks) 80%, transparent 100%),
+    radial-gradient(ellipse 2.6% 1.7% at 83% 40%, var(--flecks) 78%, transparent 100%),
+    radial-gradient(ellipse 2.1% 1.8% at 14% 29%, var(--paint) 80%, transparent 100%),
+    radial-gradient(ellipse 1.7% 1.1% at 33% 16%, var(--paint) 75%, transparent 100%),
+    radial-gradient(ellipse 1.1% 1% at 52% 25%, var(--flecks) 75%, transparent 100%),
+    radial-gradient(ellipse 1.8% 1.2% at 67% 18%, var(--paint) 78%, transparent 100%),
+    radial-gradient(ellipse 1.1% 1% at 90% 24%, var(--flecks) 75%, transparent 100%),
+    radial-gradient(ellipse 1.3% 1.1% at 91% 55%, var(--flecks) 78%, transparent 100%),
+    radial-gradient(ellipse 1.2% 1% at 13% 61%, var(--flecks) 75%, transparent 100%),
+    radial-gradient(ellipse 1.6% 1.2% at 25% 82%, var(--paint) 78%, transparent 100%),
+    radial-gradient(ellipse 1.2% 1% at 46% 87%, var(--flecks) 78%, transparent 100%),
+    radial-gradient(ellipse 1.4% 1.1% at 80% 78%, var(--paint) 77%, transparent 100%);
+}
+#city .sign:is(:hover, :focus-visible, :active)::after {
+  opacity: .95;
+  transform: rotate(var(--paint-tilt)) scale(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  #city .sign::after, #city .sign .sign-color { transition: none; }
+}
+
+/* Keep horn hit areas above the map; navigation signs retain priority. */
+#city .car-horn { z-index: 1; }
+#city .sign { z-index: 2; }
+.city-tools{top:12px;left:12px;z-index:10}.city-tools input{width:40px;border:0;background:white;padding:6px}.city-tools button[aria-pressed=true]{background:#ddd;color:#222}.city-note{position:fixed;z-index:12;left:50%;bottom:70px;transform:translateX(-50%);background:#222;color:white;padding:10px 16px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .2s;text-align:center;max-width:90%}.city-note.visible{opacity:1}.city-lights,.paint-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.city-lights{z-index:1}.window-light{pointer-events:auto;cursor:pointer;fill:transparent;stroke:transparent;mix-blend-mode:multiply}.window-light.manual{fill:#ffd36a99}.night-city{background:#101522}.night-city .map{filter:invert(1) sepia(.35) hue-rotate(175deg) brightness(.72)}.night-city .window-light.night-lit,.night-city .window-light.manual{fill:#ffcf78cc;filter:drop-shadow(0 0 4px #ffba55);mix-blend-mode:screen}.night-city .window-light.off{fill:transparent;filter:none}.night-city .sign img:not(.sign-color){filter:invert(1)}.night-city .sign{filter:drop-shadow(0 0 10px #b99cff)}.paint-layer{z-index:4}.painting,.painting *{cursor:crosshair!important}.secret-letter{position:absolute;z-index:3;background:transparent;border:0;color:#555;font:bold 42px monospace;opacity:.7;padding:8px;transform:rotate(-8deg)}.night-city .secret-letter{color:#ddd}.pool-effect{position:absolute;left:48.7%;top:46.1%;width:7.7%;height:3.1%;z-index:3;border:0;background:transparent;overflow:hidden;clip-path:polygon(0 40%,65% 0,100% 62%,38% 100%)}.pool-effect.ripple{animation:pool-ripple 1.3s ease-out}@keyframes pool-ripple{0%{background:repeating-radial-gradient(ellipse,#70dfff99 0 4px,transparent 6px 22px)}100%{background:transparent}}
+
+#paint{display:inline-flex;align-items:center;justify-content:center;min-width:44px;padding:2px 7px;line-height:1;color:#222}#paint[aria-pressed=true]{background:#eee;box-shadow:inset 0 -3px 0 var(--ink-color,#ed459e)}#spray-options:not([hidden]){display:inline-flex;align-items:center}#spray-options[hidden]{display:none!important}#spray-options input{height:36px;cursor:pointer}#paint svg{flex:none;pointer-events:none}
+
+.window-light{outline:none!important;stroke:none!important;fill:transparent;mix-blend-mode:normal}.window-light:focus-visible{outline:none!important}.window-light[data-state="on"]{fill:#ffcc5570}.night-city .window-light[data-state="on"]{fill:#ffcc78bb;filter:none}.night-city .window-light.night-lit{filter:none}.window-light[data-state="off"],.night-city .window-light[data-state="off"]{fill:transparent;filter:none}.city-lights{mix-blend-mode:multiply}.night-city .city-lights{mix-blend-mode:screen}.brush-size{display:flex;align-items:center;gap:4px;padding:0 6px;font-size:12px;white-space:nowrap}#brush{width:90px;padding:0;accent-color:#555}.city-tools{flex-wrap:wrap;max-width:calc(100% - 24px)}#spray-options:not([hidden]){flex-wrap:wrap}#viewport:focus:not(:focus-visible){outline:none}
+
+/* Lighting from the supplied Procreate overlay, not estimated window polygons. */
+.city-lights,.night-city .city-lights{mix-blend-mode:normal;pointer-events:none}.room-image{opacity:0;pointer-events:none}.room-hit{fill:transparent;stroke:none;pointer-events:fill;cursor:pointer;outline:none}.room-hit:focus-visible{outline:none}.room-mask[data-state="on"] .room-image,.night-city .room-mask.night-lit:not([data-state="off"]) .room-image{opacity:1}.room-mask[data-state="off"] .room-image{opacity:0}.painting .room-hit{pointer-events:none}
+.secret-letter{font-family:'Arial Rounded MT Bold','Arial Black',system-ui,sans-serif;font-weight:1000;font-style:italic;font-size:39px;line-height:1;padding:5px;color:#fff;-webkit-text-stroke:2.5px #222;text-shadow:-3px 2px #222,-5px 4px #222;opacity:.85;transform:translate(-50%,-50%) rotate(-12deg);outline-offset:2px}.night-city .secret-letter{color:#eee}
+/* Keep the original room masks and their translucent edges. */
+.room-mask[data-state="on"] .room-image,
+.night-city .room-mask.night-lit:not([data-state="off"]) .room-image {
+  opacity:1;
+  filter:sepia(.24) saturate(1.85) hue-rotate(-13deg) brightness(1.03) drop-shadow(0 0 3px #ffc98555);
+}
+.vehicle-lights {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.vehicle-lights g {opacity:0}
+.night-city .vehicle-lights g,.vehicle-lights .flash {opacity:1}
+.vehicle-lights .head {fill:#fff9e2;filter:drop-shadow(0 0 3px #ffe5ac) drop-shadow(0 0 8px #ffd694)}
+.vehicle-lights .tail {fill:#ff4941;filter:drop-shadow(0 0 3px #ff2318) drop-shadow(0 0 7px #ff291c)}
+#secret-word {display:flex;align-items:center;padding:0 10px;color:#aaa}
+#secret-word span,.flying-letter {
+  display:block;
+  font:italic 1000 18px/1.3 'Arial Black',system-ui,sans-serif;
+  min-width:.52em;
+  text-align:center;
+}
+#secret-word .collected,.flying-letter {color:#ff8cbd;-webkit-text-stroke:1px #222;text-shadow:-1px 1px #222}
+.flying-letter {position:fixed;pointer-events:none;z-index:20}
+.traffic {
+  position:absolute;
+  left:0;
+  bottom:0;
+  width:6000px;
+  height:1320px;
+  z-index:1;
+  pointer-events:none;
+  clip-path:polygon(0 0,81.6% 0,81.6% 54%,74.85% 60%,74.85% 77%,72.6% 79%,72.6% 100%,0 100%);
+}
+.traffic .car-horn {
+  pointer-events:auto;
+  animation: street-traffic 18s linear infinite;
+}
+.traffic .car-horn::before, .traffic .car-horn::after {
+  content:"";
+  position:absolute;
+  inset:0;
+}
+.traffic .car-horn::before { background:white; clip-path:var(--body); }
+.traffic .car-horn::after { background:var(--sprite) center / 100% 100% no-repeat; }
+.night-city .traffic .car-horn::before { background:black; }
+.night-city .traffic .car-horn::after { filter:invert(1) sepia(.35) hue-rotate(175deg) brightness(.72); }
+.traffic.offscreen .car-horn { animation-play-state:paused; }
+@keyframes street-traffic { to { transform:var(--route); } }
+.traffic:has(:focus-visible) .car-horn { animation-play-state:paused; }
+@media (prefers-reduced-motion:reduce) {
+  .traffic .car-horn { animation-play-state:paused; }
+}
+
+/* Keep the map controls within the usable part of the screen. */
+:root {
+  --top: max(10px, env(safe-area-inset-top));
+  --bottom: max(10px, env(safe-area-inset-bottom));
+  --left: max(10px, env(safe-area-inset-left));
+  --right: max(10px, env(safe-area-inset-right));
+}
+.nav { top:var(--top); right:var(--right); }
+.controls { bottom:var(--bottom); right:var(--right); }
+.hint { bottom:var(--bottom); left:var(--left); max-width:calc(100% - var(--left) - var(--right) - 164px); }
+.city-tools { top:var(--top); left:var(--left); max-width:calc(100% - var(--left) - var(--right) - 240px); }
+.bar :is(button,a) { min-height:44px; min-width:44px; white-space:nowrap; }
+.city-note { width:max-content; bottom:calc(var(--bottom) + 56px); font-size:14px; }
+@media (max-width: 1024px) {
+  #spray-options:not([hidden]) { order:1; flex-basis:100%; border-top:1px solid #ddd; justify-content:space-evenly; }
+  .city-tools:has(#paint[aria-expanded="true"]) { width:430px; }
+  .city-tools:has(#paint[aria-expanded="true"]) #secret-word { flex:1; justify-content:center; }
+  .city-tools button { padding:0 8px; }
+  .city-tools input { width:40px; }
+}
+@media (max-width: 650px) {
+  .city-tools { top:calc(var(--top) + 52px); max-width:calc(100% - var(--left) - var(--right)); }
+  .nav { left:var(--left); }
+  .nav a { flex:1; padding-inline:4px; }
+  .controls button { padding-inline:8px; }
+  .hint { max-width:calc(100% - var(--left) - var(--right) - 150px); padding:5px 7px; line-height:1.45; }
+  .city-tools:has(#paint[aria-expanded="true"]) { width:100%; }
+  #secret-word { flex:1; justify-content:center; }
+  #spray-options:not([hidden]) { border-left:0; }
+  .brush-size { flex:1; min-width:112px; }
+  #brush { width:0; flex:1; min-width:0; }
+}
+@media (max-width: 420px) {
+  #spray-options:not([hidden]) { display:grid; grid-template-columns:repeat(3,1fr); }
+  .brush-size { grid-column:span 2; }
+  #spray-options button { padding:0 4px; grid-row:2; }
+  #ink { width:100%; }
+}
+@media (max-height: 480px) {
+  .hint { display:none; }
+  .city-tools { max-height:calc(100dvh - var(--top) - var(--bottom) - 110px); overflow-y:auto; }
+}
+@media (pointer:coarse) {
+  #city .secret-letter { padding:14px; }
+  .bar { touch-action:manipulation; }
+}
+
+
