@@ -269,10 +269,6 @@ button:focus-visible, a:focus-visible, #viewport:focus-visible { outline: 2px so
 }
 .traffic .car-horn::before { background:white; clip-path:var(--body); }
 .traffic .car-horn::after { background:var(--sprite) center / 100% 100% no-repeat; }
-/* Mirror the artwork, mask and lights without reversing the lane translation. */
-.traffic .mirrored-truck::before,
-.traffic .mirrored-truck::after,
-.traffic .mirrored-truck .vehicle-lights { transform:scaleX(-1); }
 .night-city .traffic .car-horn::before { background:black; }
 .night-city .traffic .car-horn::after { filter:invert(1) sepia(.35) hue-rotate(175deg) brightness(.72); }
 .traffic.offscreen .car-horn { animation-play-state:paused; }

@@ -244,11 +244,11 @@
      shape:'2% 54%,9% 26%,19% 21%,22% 23%,23% 20%,77% 3%,98% 21%,99% 69%,86% 75%,84% 82%,69% 87%,66% 81%,38% 91%,34% 98%,28% 96%,3% 77%',
      lights:[[[10,119],[56,143]],[[260,117,9,4,-10]]]},
  };
- const crops=[['car',669],['tow',822],['car',1203]];
- const leftCrops=[
-   ['bus',354],['sedan',667],['freight',955],
-   ['truck',275],['truck',1029],['truck',464]
+ const crops=[
+   ['car',669], ['truck',275], ['tow',822],
+   ['car',1203], ['truck',1029], ['truck',464]
  ];
+ const leftCrops=[['bus',354],['sedan',667],['freight',955]];
  const vehiclesPerLane=compactCity ? 4 : 6;
  function createVehicle(baseline,duration,phase,pick,leftward){
    const horn=document.createElement('button');
@@ -266,7 +266,6 @@
    const lamps=attachLights(horn,[[],[]],local);
    function nextPass(){
      const [model,sprite]=pick();
-     horn.classList.toggle('mirrored-truck',model==='truck' && leftward);
      const {w,h,shape,lights}=models[model];
      // 2050 / 6 - 218 (bus) - 50 (jitter) leaves over 73 units of clearance.
      const origin=(leftward ? 1725 : -325)+Math.random()*50;
