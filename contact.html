@@ -4,35 +4,44 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SHUN Portfolio</title>
-  <link rel="stylesheet" href="contact.css?v=6">
-  <link rel="stylesheet" href="spray.css?v=5" media="(min-width: 1025px) and (pointer: fine) and (hover: hover)">
+  <link rel="stylesheet" href="contact.css?v=7">
   <script src="contact.js" defer></script>
 </head>
 <body>
-  <svg class="spray-defs" width="0" height="0" aria-hidden="true" focusable="false">
-    <defs>
-      <filter id="ink-edge" x="-18%" y="-22%" width="136%" height="144%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency=".105 .17" numOctaves="3" seed="13" result="edgeNoise"/>
-        <feDisplacementMap in="SourceGraphic" in2="edgeNoise" scale="2.5" xChannelSelector="R" yChannelSelector="G" result="inkLine"/>
-        <feTurbulence type="fractalNoise" baseFrequency=".54 .73" numOctaves="2" seed="23" result="paperGrain"/>
-        <feColorMatrix in="paperGrain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.4 0 0 0 -.47" result="grainAlpha"/>
-        <feComposite in="inkLine" in2="grainAlpha" operator="in"/>
-      </filter>
-    </defs>
-  </svg>
   <header class="masthead"><a href="index.html">← 街に戻る</a></header>
   <main class="post-office">
     <div class="signboard">
+      <svg aria-hidden="true" viewBox="0 0 84 56">
+        <path d="M3 26l16-4M9 32l9-2M6 40l15-4"/>
+        <g transform="rotate(-14 48 28)">
+          <path d="M23 12Q47 11 74 13L73 45Q46 44 22 45Z" fill="white"/>
+          <path d="M24 13L48 32 73 13M23 44L40 27M73 44L56 26"/>
+        </g>
+      </svg>
       <h1 lang="en">CONTACT</h1>
+      <svg aria-hidden="true" viewBox="0 0 84 56">
+        <path d="M2 21q8-5 16 0t16 0M2 28q8-5 16 0t16 0M2 35q8-5 16 0t16 0"/>
+        <g transform="rotate(10 56 28)">
+          <circle cx="56" cy="28" r="23"/>
+          <circle cx="56" cy="28" r="19" stroke-width="1" stroke-dasharray="4 2"/>
+          <path d="M47 21h18M47 27h18M56 27v11" stroke-width="4"/>
+        </g>
+      </svg>
     </div>
 
     <div class="counter">
       <div class="counter-sign">郵便窓口</div>
       <div class="window">
+        <svg class="window-lines" viewBox="0 0 360 210" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M2 209L3 64Q4 2 121 3L239 2Q358 4 357 64L358 209Z" stroke-width="3"/>
+          <path d="M9 208L10 65Q12 10 122 9L238 10Q351 9 350 65L351 208M11 65Q158 63 350 66"/>
+          <path d="M34 110l23-25M44 115l12-14M302 158l24-27M315 156l10-11" stroke="#aaa" stroke-width="2"/>
+        </svg>
         <button class="envelope" id="envelope" type="button" aria-expanded="false" aria-controls="contact-letter">
           <span class="envelope-paper" aria-hidden="true"></span>
           <span class="envelope-front" aria-hidden="true"></span>
           <span class="envelope-flap" aria-hidden="true"></span>
+          <span class="seal" aria-hidden="true">〒</span>
           <span class="envelope-label">ご連絡はこちらから</span>
         </button>
       </div>
