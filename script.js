@@ -82,6 +82,7 @@ viewport.addEventListener('wheel', event => {
 viewport.addEventListener('contextmenu', event => event.preventDefault());
 
 viewport.addEventListener('pointerdown', event => {
+  if (event.pointerType === 'touch') return;
   if (pinch || drag || (event.button !== 0 && event.button !== 2)) return;
   const zooming = event.button === 2 || (event.pointerType === 'mouse' && event.shiftKey);
   suppressClick = false;
@@ -133,7 +134,18 @@ function pinchGeometry(touches) {
   };
 }
 
+let pan = null;
+function startPan(touch) {
+  pan = { startX: touch.clientX, startY: touch.clientY, x, y, moved: false };
+}
+
 viewport.addEventListener('touchstart', event => {
+  if (event.touches.length === 1) {
+    suppressClick = false;
+    if (!viewport.classList.contains('painting')) startPan(event.touches[0]);
+    return;
+  }
+  pan = null;
   if (event.touches.length !== 2) return;
   event.preventDefault();
   drag = null;
@@ -149,6 +161,20 @@ viewport.addEventListener('touchstart', event => {
 }, { passive: false });
 
 viewport.addEventListener('touchmove', event => {
+  if (pan && event.touches.length === 1) {
+    const touch = event.touches[0];
+    const dx = touch.clientX - pan.startX;
+    const dy = touch.clientY - pan.startY;
+    if (!pan.moved && Math.hypot(dx, dy) < 5) return;
+    event.preventDefault();
+    pan.moved = true;
+    suppressClick = true;
+    viewport.classList.add('dragging');
+    x = pan.x + dx;
+    y = pan.y + dy;
+    render();
+    return;
+  }
   if (!pinch || event.touches.length !== 2) return;
   event.preventDefault();
   const current = pinchGeometry(event.touches);
@@ -163,12 +189,18 @@ viewport.addEventListener('touchmove', event => {
   render();
 }, { passive: false });
 
-function endPinch(event) {
-  if (event.touches.length < 2) pinch = null;
+function endTouch(event) {
+  if (event.touches.length >= 2) return;
+  pinch = null;
+  pan = null;
+  viewport.classList.remove('dragging');
+  if (event.touches.length === 1 && !viewport.classList.contains('painting')) {
+    startPan(event.touches[0]);
+  }
 }
 
-viewport.addEventListener('touchend', endPinch);
-viewport.addEventListener('touchcancel', endPinch);
+viewport.addEventListener('touchend', endTouch);
+viewport.addEventListener('touchcancel', endTouch);
 
 document.querySelector('#zoom-out').onclick = () => zoomAt(scale / 1.25);
 document.querySelector('#zoom-in').onclick = () => zoomAt(scale * 1.25);
