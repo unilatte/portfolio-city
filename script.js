@@ -1,5 +1,9 @@
 const viewport = document.querySelector('#viewport');
 const city = document.querySelector('#city');
+const compactCity = matchMedia('(max-width: 1024px), (pointer: coarse)').matches;
+// Reduce the backing size of animated layers on high-density touch screens.
+const layoutScale = compactCity && CSS.supports('zoom', '0.4') ? 0.4 : 1;
+city.style.zoom = layoutScale;
 const mapWidth = 6000;
 const mapHeight = 4500;
 const places = Object.fromEntries(
@@ -24,7 +28,7 @@ function render() {
   if (renderFrame) return;
   renderFrame = requestAnimationFrame(() => {
     renderFrame = 0;
-    city.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    city.style.transform = `translate(${x / layoutScale}px, ${y / layoutScale}px) scale(${scale / layoutScale})`;
   });
 }
 

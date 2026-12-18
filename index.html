@@ -9,7 +9,10 @@
 <body>
 <main id="viewport" tabindex="0" aria-label="ポートフォリオの街" aria-describedby="hint">
   <div id="city">
-    <img class="map" src="assets/street.jpg" alt="白黒の線画で描いた街並み" draggable="false">
+    <picture>
+      <source media="(max-width: 1024px), (pointer: coarse)" srcset="assets/street-mobile.jpg">
+      <img class="map" src="assets/street.jpg" alt="白黒の線画で描いた街並み" draggable="false">
+    </picture>
     <!-- シャッター左隣の建物の足元。背景と同じ座標で欠けていた線をつなぐ -->
     <svg class="map" aria-hidden="true" style="position:absolute;left:4100px;top:3550px;width:504px;height:112px"
          viewBox="250 720 504 112" fill="none" stroke="black" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
@@ -62,9 +65,9 @@
   <span class="mouse-hint">ドラッグで移動・ホイール／右ドラッグで拡大縮小</span>
   <span class="touch-hint">スワイプで移動・2本指で拡大縮小</span>
 </p>
-<script src="script.js?v=9"></script>
+<script src="script.js?v=10"></script>
 <script src="blinds.js?v=6"></script>
 <script src="neighbor.js?v=2"></script>
-<script src="extras.js?v=19"></script>
+<script src="extras.js?v=20"></script>
 </body>
 </html>

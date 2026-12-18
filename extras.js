@@ -50,10 +50,11 @@
    group.querySelectorAll('.room-hit').forEach(hit=>hit.setAttribute('aria-pressed',String(lit)));
  }
  $('#night').onclick=()=>{const on=document.body.classList.toggle('night-city');$('#night').textContent=on?'☀ 昼':'☾ 夜';$('#night').setAttribute('aria-pressed',on);rooms.forEach(syncSwitches);};
- const canvas=document.createElement('canvas');canvas.width=3000;canvas.height=2250;canvas.className='paint-layer';city.append(canvas);const ctx=canvas.getContext('2d');let painting=false,active=null,last=null,erasing=false;const history=[];function save(){history.push(ctx.getImageData(0,0,canvas.width,canvas.height));if(history.length>6)history.shift();} $('#undo').onclick=()=>{if(history.length)ctx.putImageData(history.pop(),0,0);}; $('#eraser').onclick=()=>{erasing=!erasing;$('#eraser').setAttribute('aria-pressed',erasing);};
+ const paintScale=compactCity ? 0.5 : 1;
+ const canvas=document.createElement('canvas');canvas.width=3000*paintScale;canvas.height=2250*paintScale;canvas.className='paint-layer';let ctx;let painting=false,active=null,last=null,erasing=false;const history=[];function save(){if(!ctx){city.append(canvas);ctx=canvas.getContext('2d');}history.push(ctx.getImageData(0,0,canvas.width,canvas.height));if(history.length>(compactCity ? 3 : 6))history.shift();} $('#undo').onclick=()=>{if(history.length)ctx.putImageData(history.pop(),0,0);}; $('#eraser').onclick=()=>{erasing=!erasing;$('#eraser').setAttribute('aria-pressed',erasing);};
  $('#paint').onclick=()=>{painting=!painting;view.classList.toggle('painting',painting);$('#paint').setAttribute('aria-pressed',painting);$('#paint').setAttribute('aria-expanded',painting);$('#spray-options').hidden=!painting;$('#paint').setAttribute('aria-label',painting?'スプレーをしまう':'スプレーを使う');$('#paint').title=painting?'スプレーをしまう':'スプレーを使う';tell(painting?'ドラッグで落書き。スプレーボタンで探索に戻る':'探索モード');}; $('#ink').addEventListener('input',()=>$('#paint').style.setProperty('--ink-color',$('#ink').value)); $('#wipe').onclick=()=>{save();ctx.clearRect(0,0,canvas.width,canvas.height);};
  function point(e){const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height];}
- function spray(p){const radius=Number($('#brush').value);if(erasing){ctx.globalCompositeOperation='destination-out';ctx.beginPath();ctx.arc(p[0],p[1],radius,0,Math.PI*2);ctx.fill();ctx.globalCompositeOperation='source-over';return;}ctx.fillStyle=$('#ink').value;for(let i=0;i<65;i++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*radius;ctx.globalAlpha=.12+Math.random()*.55;ctx.beginPath();ctx.arc(p[0]+Math.cos(a)*r,p[1]+Math.sin(a)*r, .6+Math.random()*2.8,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;}
+ function spray(p){const radius=paintScale*Number($('#brush').value);if(erasing){ctx.globalCompositeOperation='destination-out';ctx.beginPath();ctx.arc(p[0],p[1],radius,0,Math.PI*2);ctx.fill();ctx.globalCompositeOperation='source-over';return;}ctx.fillStyle=$('#ink').value;for(let i=0;i<65;i++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*radius;ctx.globalAlpha=.12+Math.random()*.55;ctx.beginPath();ctx.arc(p[0]+Math.cos(a)*r,p[1]+Math.sin(a)*r, paintScale*(.6+Math.random()*2.8),0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;}
  function stop(e){if(active===e.pointerId){active=null;last=null;}}
  view.addEventListener('pointerdown',e=>{if(!painting||e.button!==0)return;e.stopImmediatePropagation();e.preventDefault();save();active=e.pointerId;view.setPointerCapture(active);last=point(e);spray(last);},true);
  view.addEventListener('pointermove',e=>{if(active!==e.pointerId)return;e.stopImmediatePropagation();const p=point(e),d=Math.hypot(p[0]-last[0],p[1]-last[1]),n=Math.min(300,Math.max(1,Math.ceil(d/Math.max(2,Number($('#brush').value)/4))));for(let i=1;i<=n;i++)spray([last[0]+(p[0]-last[0])*i/n,last[1]+(p[1]-last[1])*i/n]);last=p;},true);view.addEventListener('pointerup',stop);view.addEventListener('pointercancel',stop);view.addEventListener('click',e=>{if(painting){e.preventDefault();e.stopImmediatePropagation();}},true);
@@ -182,7 +183,7 @@
    ['car',1203], ['truck',1029], ['truck',464]
  ];
  const leftCrops=[['bus',354],['sedan',667],['freight',955]];
- const vehiclesPerLane=6;
+ const vehiclesPerLane=compactCity ? 4 : 6;
  function createVehicle(baseline,duration,phase,pick,leftward){
    const horn=document.createElement('button');
    horn.type='button';
