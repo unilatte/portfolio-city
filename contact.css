@@ -115,18 +115,11 @@ button { font: inherit; cursor: pointer; }
   .actions > * { width:100%; justify-content:center; }
   .letter { margin-bottom:max(18px,env(safe-area-inset-bottom)); }
 }
-/* Opening the letter resizes the entire counter. Avoid rasterizing SVG noise
-   across the high-DPI page and the animated flap on touch devices. */
-@media (max-width: 1024px), (any-pointer: coarse) {
-  body .post-office::before,
-  body .post-office *::before,
-  body .post-office .window::after,
-  .post-office .signboard h1,
-  .post-office .envelope-flap {
-    filter: none;
-  }
+@media (max-width: 1024px), (pointer: coarse), (hover: none) {
   .envelope { touch-action: manipulation; }
-  .envelope-paper, .envelope-flap { transition-duration: .16s; }
+  .envelope-paper, .envelope-flap { transition: none; }
+  .window { contain: paint; }
+  .post-office { background-color: #fafafa; }
 }
 @media (prefers-reduced-motion: reduce) {
   .envelope-paper, .envelope-flap { transition: none; }

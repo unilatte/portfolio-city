@@ -51,10 +51,76 @@
  }
  $('#night').onclick=()=>{const on=document.body.classList.toggle('night-city');$('#night').textContent=on?'☀ 昼':'☾ 夜';$('#night').setAttribute('aria-pressed',on);rooms.forEach(syncSwitches);};
  const paintScale=compactCity ? 0.5 : 1;
- const canvas=document.createElement('canvas');canvas.width=3000*paintScale;canvas.height=2250*paintScale;canvas.className='paint-layer';let ctx;let painting=false,active=null,last=null,erasing=false;const history=[];function save(){if(!ctx){city.append(canvas);ctx=canvas.getContext('2d');}history.push(ctx.getImageData(0,0,canvas.width,canvas.height));if(history.length>(compactCity ? 3 : 6))history.shift();} $('#undo').onclick=()=>{if(history.length)ctx.putImageData(history.pop(),0,0);}; $('#eraser').onclick=()=>{erasing=!erasing;$('#eraser').setAttribute('aria-pressed',erasing);};
+ const canvas=document.createElement('canvas');
+ canvas.width=3000*paintScale;
+ canvas.height=2250*paintScale;
+ canvas.className='paint-layer';
+ let ctx, painting=false, active=null, last=null, erasing=false;
+ const history=[];
+ function save(){
+   if(!ctx){
+     city.append(canvas);
+     ctx=canvas.getContext('2d');
+   }
+   // Keep undo on the canvas instead of reading every pixel back to JS.
+   const snapshot=history.length >= (compactCity ? 3 : 6)
+     ? history.shift() : canvas.cloneNode();
+   const copy=snapshot.getContext('2d');
+   copy.globalCompositeOperation='copy';
+   copy.drawImage(canvas,0,0);
+   history.push(snapshot);
+ }
+ $('#undo').onclick=()=>{
+   if(!history.length)return;
+   ctx.globalCompositeOperation='copy';
+   ctx.drawImage(history.pop(),0,0);
+   ctx.globalCompositeOperation='source-over';
+ };
+ const eraser=$('#eraser');
+ eraser.setAttribute('aria-label','消しゴム');
+ eraser.onclick=()=>{
+   erasing=!erasing;
+   eraser.setAttribute('aria-pressed',String(erasing));
+   tell(erasing ? '消しゴム ON ・ なぞって消す' : '消しゴム OFF ・ スプレーで描く');
+ };
  $('#paint').onclick=()=>{painting=!painting;view.classList.toggle('painting',painting);$('#paint').setAttribute('aria-pressed',painting);$('#paint').setAttribute('aria-expanded',painting);$('#spray-options').hidden=!painting;$('#paint').setAttribute('aria-label',painting?'スプレーをしまう':'スプレーを使う');$('#paint').title=painting?'スプレーをしまう':'スプレーを使う';tell(painting?'ドラッグで落書き。スプレーボタンで探索に戻る':'探索モード');}; $('#ink').addEventListener('input',()=>$('#paint').style.setProperty('--ink-color',$('#ink').value)); $('#wipe').onclick=()=>{save();ctx.clearRect(0,0,canvas.width,canvas.height);};
  function point(e){const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height];}
- function spray(p){const radius=paintScale*Number($('#brush').value);if(erasing){ctx.globalCompositeOperation='destination-out';ctx.beginPath();ctx.arc(p[0],p[1],radius,0,Math.PI*2);ctx.fill();ctx.globalCompositeOperation='source-over';return;}ctx.fillStyle=$('#ink').value;for(let i=0;i<65;i++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*radius;ctx.globalAlpha=.12+Math.random()*.55;ctx.beginPath();ctx.arc(p[0]+Math.cos(a)*r,p[1]+Math.sin(a)*r, paintScale*(.6+Math.random()*2.8),0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;}
+ // Reuse several randomized spray patterns throughout each stroke.
+ const stamps=[];
+ let stampKey='';
+ function spray([x,y]){
+   const radius=paintScale*Number($('#brush').value);
+   if(erasing){
+     ctx.globalCompositeOperation='destination-out';
+     ctx.beginPath();
+     ctx.arc(x,y,radius,0,Math.PI*2);
+     ctx.fill();
+     ctx.globalCompositeOperation='source-over';
+     return;
+   }
+   const ink=$('#ink').value;
+   const key=ink+radius;
+   if(key!==stampKey){
+     stamps.length=0;
+     stampKey=key;
+   }
+   const center=Math.ceil(radius+4);
+   if(stamps.length<8){
+     const stamp=document.createElement('canvas');
+     stamp.width=stamp.height=center*2;
+     const brush=stamp.getContext('2d');
+     brush.fillStyle=ink;
+     for(let i=0;i<65;i++){
+       const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*radius;
+       brush.globalAlpha=.12+Math.random()*.55;
+       brush.beginPath();
+       brush.arc(center+Math.cos(a)*r,center+Math.sin(a)*r,paintScale*(.6+Math.random()*2.8),0,Math.PI*2);
+       brush.fill();
+     }
+     stamps.push(stamp);
+   }
+   ctx.drawImage(stamps[Math.floor(Math.random()*stamps.length)],x-center,y-center);
+ }
  function stop(e){if(active===e.pointerId){active=null;last=null;}}
  view.addEventListener('pointerdown',e=>{if(!painting||e.button!==0)return;e.stopImmediatePropagation();e.preventDefault();save();active=e.pointerId;view.setPointerCapture(active);last=point(e);spray(last);},true);
  view.addEventListener('pointermove',e=>{if(active!==e.pointerId)return;e.stopImmediatePropagation();const p=point(e),d=Math.hypot(p[0]-last[0],p[1]-last[1]),n=Math.min(300,Math.max(1,Math.ceil(d/Math.max(2,Number($('#brush').value)/4))));for(let i=1;i<=n;i++)spray([last[0]+(p[0]-last[0])*i/n,last[1]+(p[1]-last[1])*i/n]);last=p;},true);view.addEventListener('pointerup',stop);view.addEventListener('pointercancel',stop);view.addEventListener('click',e=>{if(painting){e.preventDefault();e.stopImmediatePropagation();}},true);

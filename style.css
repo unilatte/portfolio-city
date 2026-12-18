@@ -310,6 +310,25 @@ button:focus-visible, a:focus-visible, #viewport:focus-visible { outline: 2px so
   .brush-size { flex:1; min-width:112px; }
   #brush { width:0; flex:1; min-width:0; }
 }
+#eraser {
+  font-size:13px;
+  font-weight:700;
+  gap:5px;
+  background:#fff;
+  color:#222;
+}
+#eraser::after {
+  content:"OFF";
+  border:1px solid currentColor;
+  border-radius:4px;
+  padding:2px 3px;
+  font:800 11px/1 system-ui,sans-serif;
+}
+#eraser[aria-pressed="true"] { background:#711ac1; color:white; }
+#eraser[aria-pressed="true"]::after { content:"ON"; background:white; color:#711ac1; }
+@media (max-width: 360px) {
+  #eraser { flex-direction:column; gap:2px; }
+}
 @media (max-width: 420px) {
   #spray-options:not([hidden]) { display:grid; grid-template-columns:repeat(3,1fr); }
   .brush-size { grid-column:span 2; }
